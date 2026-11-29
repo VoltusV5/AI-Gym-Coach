@@ -196,7 +196,11 @@ class ExistingModelTests(unittest.TestCase):
         # Import the production entry point: this loads the unchanged dataset and CatBoost weights.
         from main import app
         with patch.dict(os.environ, {"ML_SERVICE_TOKEN": TOKEN}), TestClient(app) as client:
-            self.assertEqual(client.get("/health").json(), {"ok": True})
+            health = client.get("/health").json()
+            self.assertTrue(health.get("ok"))
+            self.assertTrue(health.get("model_loaded"))
+            self.assertEqual(health.get("model_version"), "catboost-v0-planner-v2")
+            self.assertEqual(health.get("feature_schema_version"), "profile-v2")
             legacy = {"age": 26, "height_cm": 175, "weight_kg": 75, "gender": "м",
                       "activity_level": "Средняя активность", "injuries_notes": False,
                       "goal": "Набрать мышцы", "fitness_level": "новичок", "training_days_map": ["Пн", "Ср", "Пт"]}
@@ -209,6 +213,64 @@ class ExistingModelTests(unittest.TestCase):
             self.assertFalse(result.fallback)
             self.assertEqual(result.model_version, "catboost-v0-planner-v2")
             validate_plan(GeneratePlanRequest.model_validate(payload()), result)
+
+
+
+
+class VersioningAndTimeoutTests(unittest.TestCase):
+    def setUp(self):
+        self.environment = patch.dict(os.environ, {"ML_SERVICE_TOKEN": TOKEN, "ML_INFERENCE_TIMEOUT_SEC": "0.05"})
+        self.environment.start()
+        self.addCleanup(self.environment.stop)
+
+    def test_inference_timeout_falls_back_cleanly(self):
+        import time
+
+        def slow(_):
+            time.sleep(0.25)
+            return "Фулбади", []
+
+        response = test_app(predict=slow).post("/v2/plans/generate", json=payload(), headers=HEADERS)
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertTrue(body["fallback"])
+        self.assertEqual(body["model_version"], "rules-v1")
+        self.assertIn("BASELINE_INFERENCE_TIMEOUT", body["warnings"])
+        self.assertIn("RULES_FALLBACK", body["warnings"])
+
+    def test_custom_model_version_is_propagated(self):
+        with patch.dict(os.environ, {"ML_MODEL_VERSION": "catboost-v1-candidate"}):
+            response = test_app().post("/v2/plans/generate", json=payload(), headers=HEADERS)
+            self.assertEqual(response.status_code, 200, response.text)
+            body = response.json()
+            self.assertFalse(body["fallback"])
+            self.assertEqual(body["model_version"], "catboost-v1-candidate")
+            self.assertEqual(body["feature_schema_version"], "profile-v2")
+
+    def test_sha256_mismatch_skips_model_artifact(self):
+        import hashlib
+        import tempfile
+        from pathlib import Path
+        import main
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            artifact = Path(tmpdir) / "workout_model.cbm"
+            artifact.write_bytes(b"synthetic-model-bytes")
+            actual_hash = hashlib.sha256(b"synthetic-model-bytes").hexdigest()
+            wrong_hash = "0" * len(actual_hash)
+
+            with patch.dict(
+                os.environ,
+                {
+                    "ML_MODEL_PATH": str(artifact),
+                    "ML_MODEL_SHA256": wrong_hash,
+                    "ML_MODEL_VERSION": "catboost-v1-bad-hash",
+                },
+            ):
+                loaded_model, sha, ver = main.load_catboost_artifact()
+                self.assertIsNone(loaded_model)
+                self.assertEqual(sha, actual_hash)
+                self.assertEqual(ver, "catboost-v1-bad-hash")
 
 
 if __name__ == "__main__":
