@@ -1,12 +1,17 @@
 """Validated v2 plan assembly around the existing CatBoost split classifier."""
 
 import hmac
+import logging
 import os
+import time
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
 from datetime import datetime
-from typing import Annotated, Callable, Literal
+from typing import Annotated, Any, Callable, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
+logger = logging.getLogger("ai_gym_coach_ml.plan_service")
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
 
 
@@ -211,8 +216,24 @@ def assemble_day(slots: list[dict], candidates: list[ExerciseCandidate], weekday
     return WorkoutDay(weekday=weekday, title=f"День {chr(65 + index)}", exercises=selected)
 
 
+def _run_predict_with_timeout(predict: Callable, features: dict) -> tuple[Any, Any]:
+    raw_timeout = os.environ.get("ML_INFERENCE_TIMEOUT_SEC", "2.5").strip()
+    try:
+        timeout_sec = float(raw_timeout)
+        if timeout_sec <= 0 or timeout_sec != timeout_sec:
+            timeout_sec = 2.5
+    except ValueError:
+        timeout_sec = 2.5
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        future = pool.submit(predict, features)
+        return future.result(timeout=timeout_sec)
+
+
 def generate(payload: GeneratePlanRequest, predict: Callable, templates: dict) -> GeneratePlanResponse:
     """Try the model's compatible template, then a transparent full-body rules fallback."""
+    started_at = time.perf_counter()
+    configured_model_version = os.environ.get("ML_MODEL_VERSION", "catboost-v0-planner-v2").strip() or "catboost-v0-planner-v2"
     candidates = eligible_exercises(payload)
     known = {m.exercise_id for m in payload.history.exercise_metrics} if payload.history else set()
     warnings = ["INITIAL_WEIGHT_REQUIRES_CONFIRMATION"]
@@ -222,7 +243,9 @@ def generate(payload: GeneratePlanRequest, predict: Callable, templates: dict) -
         warnings.append("BASELINE_FEATURES_UNAVAILABLE")
     else:
         try:
-            split, _ = predict(features)
+            split, _ = _run_predict_with_timeout(predict, features)
+        except FuturesTimeoutError:
+            warnings.append("BASELINE_INFERENCE_TIMEOUT")
         except Exception:
             # Inference failure never bypasses constraints or exposes model internals.
             warnings.append("BASELINE_INFERENCE_UNAVAILABLE")
@@ -235,16 +258,36 @@ def generate(payload: GeneratePlanRequest, predict: Callable, templates: dict) -
         try:
             days = [assemble_day(day["упражнения"], candidates, weekday, index, payload.profile, known)
                     for index, (weekday, day) in enumerate(zip(payload.profile.training_days, template))]
+            final_warnings = warnings + (["RULES_FALLBACK"] if fallback else [])
+            final_model_version = "rules-v1" if fallback else configured_model_version
             result = GeneratePlanResponse(
                 request_id=payload.request_id, feature_schema_version=payload.feature_schema_version,
-                model_version="rules-v1" if fallback else "catboost-v0-planner-v2",
+                model_version=final_model_version,
                 split=SPLITS[chosen_split], days=days,
-                warnings=warnings + (["RULES_FALLBACK"] if fallback else []), fallback=fallback,
+                warnings=final_warnings, fallback=fallback,
             )
             validate_plan(payload, result)
+            elapsed_ms = round((time.perf_counter() - started_at) * 1000, 2)
+            logger.info(
+                "v2 plan generated request_id=%s model_version=%s feature_schema_version=%s fallback=%s warnings=%s latency_ms=%s",
+                result.request_id,
+                result.model_version,
+                result.feature_schema_version,
+                result.fallback,
+                result.warnings,
+                elapsed_ms,
+            )
             return result
         except (ValueError, KeyError):
             continue
+    elapsed_ms = round((time.perf_counter() - started_at) * 1000, 2)
+    logger.warning(
+        "v2 plan infeasible request_id=%s feature_schema_version=%s warnings=%s latency_ms=%s",
+        payload.request_id,
+        payload.feature_schema_version,
+        warnings,
+        elapsed_ms,
+    )
     raise HTTPException(status_code=422, detail={"code": "NO_FEASIBLE_PLAN"})
 
 
