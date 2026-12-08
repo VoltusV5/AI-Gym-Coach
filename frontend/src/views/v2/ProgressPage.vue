@@ -36,10 +36,8 @@ function recordWeight() {
 
 <template>
   <FeaturePage
-    eyebrow="Статистика"
     title="Мой прогресс"
     subtitle="Фактические тренировки, регулярность и динамика нагрузки."
-    tab="progress"
   >
     <div class="feature-stack">
       <nav class="feature-row" aria-label="Разделы прогресса">

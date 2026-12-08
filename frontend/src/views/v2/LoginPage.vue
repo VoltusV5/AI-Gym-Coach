@@ -14,7 +14,7 @@ function resume() {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Аккаунт" title="Вход в Спортик" subtitle="Войдите, чтобы открыть свои данные или получить программу.">
+  <FeaturePage title="Вход в Спортик" subtitle="Войдите, чтобы открыть свои данные или получить программу.">
     <ProfileAuthPanel @signed-in="resume" />
     <RouterLink class="feature-back" to="/marketplace">Вернуться в каталог</RouterLink>
   </FeaturePage>

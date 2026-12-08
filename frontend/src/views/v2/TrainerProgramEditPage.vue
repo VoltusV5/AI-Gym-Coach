@@ -105,7 +105,7 @@ function workflow(action) {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Кабинет тренера" :title="programId ? 'Авторская программа' : 'Новая программа'" subtitle="Подготовьте описание, условия и расписание упражнений для участников." back="/trainer/programs">
+  <FeaturePage :title="programId ? 'Авторская программа' : 'Новая программа'" subtitle="Подготовьте описание, условия и расписание упражнений для участников." back="/trainer/programs">
     <div class="feature-stack">
       <RequestState :loading="loading" :error="error" :status="status" :retry="load" />
       <template v-if="draft">

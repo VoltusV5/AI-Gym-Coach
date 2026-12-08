@@ -90,7 +90,7 @@ function refreshVersion() {
 </script>
 
 <template>
-  <FeaturePage :eyebrow="onboarding ? 'Подготовка к плану' : 'Профиль'"
+  <FeaturePage
     :title="onboarding ? 'Оборудование и расписание' : 'Мой профиль'"
     :subtitle="onboarding ? 'Укажите, где и сколько времени вы можете тренироваться.' : 'Эти данные учитываются при создании тренировочного плана.'"
     :back="onboarding ? '/training-days' : '/settings'">

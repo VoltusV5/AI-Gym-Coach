@@ -1,53 +1,47 @@
 <template>
-  <ion-page class="note-page">
-    <ion-content class="note-content" fullscreen>
-      <div class="note-frame ion-padding">
-        <ion-input
+  <feature-page title="Заметка" back="/notes">
+    <request-state
+      :loading="loadingNote"
+      :error="ready ? '' : notesStore.error"
+      :status="notesStore.status"
+      :retry="openNote"
+      :empty="missing ? 'Запись не найдена. Откройте заметку из списка.' : ''"
+    />
+    <form v-if="ready" class="feature-card note-form" @submit.prevent="saveNote">
+      <label
+        >Название
+        <input
           v-model="title"
           :disabled="saving"
-          class="note-title-input"
           :placeholder="t.titlePlaceholder"
           maxlength="120"
         />
-
-        <div class="note-body-wrap">
-          <ion-textarea
-            v-model="body"
-            :disabled="saving"
-            class="note-body-input"
-            :placeholder="t.bodyPlaceholder"
-            :auto-grow="false"
-            rows="12"
-          />
-        </div>
-      </div>
-
-    </ion-content>
-
-    <ion-footer class="ion-no-border note-page-footer">
-      <div class="note-bottom-sheet ion-padding">
-        <p class="note-date">{{ t.created }}: {{ createdAtLabel }}</p>
-        <RequestState :error="error" :status="status" />
-        <ion-button class="sportik-footer-btn" expand="block" :disabled="saving" @click="saveNote">
-          {{ t.save }}
-        </ion-button>
-      </div>
-      <div class="note-footer-stack">
-        <app-tab-bar active-key="notes" />
-      </div>
-    </ion-footer>
-  </ion-page>
+      </label>
+      <label
+        >Текст
+        <textarea
+          v-model="body"
+          :disabled="saving"
+          :placeholder="t.bodyPlaceholder"
+          rows="12"
+        ></textarea>
+      </label>
+      <p class="feature-muted">{{ t.created }}: {{ createdAtLabel }}</p>
+      <request-state :error="error" :status="status" />
+      <button type="submit" class="feature-button" :disabled="saving">{{ t.save }}</button>
+    </form>
+  </feature-page>
 </template>
 
 <script setup>
 defineOptions({ name: 'NotesEditorPage' })
 
 import { computed, onMounted, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { IonPage, IonContent, IonFooter, IonButton, IonInput, IonTextarea, toastController } from '@ionic/vue'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import { toastController } from '@ionic/vue'
 import RequestState from '@/components/ui/RequestState.vue'
 import { useWrite } from '@/composables/useRequest'
-import AppTabBar from '@/components/navigation/AppTabBar.vue'
+import FeaturePage from '@/components/layout/FeaturePage.vue'
 import { useNotesStore } from '@/stores/notes'
 
 const t = {
@@ -56,7 +50,7 @@ const t = {
   created: 'Создано',
   save: 'Сохранить',
   unknown: 'неизвестно',
-  saved: 'Заметка сохранена'
+  saved: 'Заметка сохранена',
 }
 
 const route = useRoute()
@@ -67,22 +61,52 @@ const { saving, error, status, run } = useWrite()
 const title = ref('')
 const body = ref('')
 const createdAt = ref('')
-
+const initial = ref({ title: '', body: '' })
+const ready = ref(false)
+const loadingNote = ref(false)
+const missing = ref(false)
 const noteId = computed(() => String(route.params.id ?? ''))
+const dirty = computed(
+  () => title.value !== initial.value.title || body.value !== initial.value.body,
+)
+onBeforeRouteLeave(
+  () => !dirty.value || window.confirm('Уйти из заметки без сохранения изменений?'),
+)
 
-onMounted(() => {
+async function openNote() {
+  const id = noteId.value
   notesStore.hydrate()
-  const existing = notesStore.noteById(noteId.value)
-  if (existing) {
-    title.value = existing.title || ''
-    body.value = existing.body || ''
-    createdAt.value = existing.createdAt
-    return
+  let note = notesStore.noteById(id)
+  if (!note && /^\d+$/.test(id)) {
+    loadingNote.value = true
+    missing.value = false
+    await notesStore.fetchNotesFromApi(true)
+    while (
+      noteId.value === id &&
+      !notesStore.noteById(id) &&
+      !notesStore.error &&
+      notesStore.offset < notesStore.total
+    ) {
+      const offset = notesStore.offset
+      await notesStore.fetchNotesFromApi()
+      if (notesStore.offset <= offset) break
+    }
+    loadingNote.value = false
+    if (noteId.value !== id) return
+    note = notesStore.noteById(id)
+    if (!note) {
+      missing.value = !notesStore.error
+      return
+    }
   }
-
-  const draft = notesStore.upsertNote(noteId.value, '', '')
-  createdAt.value = draft?.createdAt || new Date().toISOString()
-})
+  const displayed = note ?? notesStore.upsertNote(id, '', '')
+  title.value = note?.title || ''
+  body.value = note?.body || ''
+  initial.value = { title: title.value, body: body.value }
+  createdAt.value = displayed?.createdAt || new Date().toISOString()
+  ready.value = true
+}
+onMounted(openNote)
 
 const createdAtLabel = computed(() => {
   const d = new Date(createdAt.value)
@@ -92,82 +116,32 @@ const createdAtLabel = computed(() => {
     month: '2-digit',
     year: 'numeric',
     hour: '2-digit',
-    minute: '2-digit'
+    minute: '2-digit',
   })
 })
 
 /** Persist the edit once and stay on the form if the server does not confirm. */
 function saveNote() {
+  if (!ready.value) return
   return run(async () => {
     await notesStore.saveNoteWithApi(noteId.value, title.value, body.value)
+    initial.value = { title: title.value, body: body.value }
     await router.push('/notes')
-    const toast = await toastController.create({ message: t.saved, duration: 1300, color: 'success' })
+    const toast = await toastController.create({
+      message: t.saved,
+      duration: 1300,
+      color: 'success',
+    })
     await toast.present()
   })
 }
 </script>
 
 <style scoped>
-.note-content {
-  --background: var(--sportik-bg);
+.note-form {
+  max-width: 54rem;
 }
-
-.note-frame {
-  min-height: min(60vh, calc(100svh - 200px));
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.note-title-input {
-  --background: var(--sportik-surface);
-  --color: var(--sportik-text);
-  --padding-start: 14px;
-  --padding-end: 14px;
-  border: 1px solid var(--sportik-border);
-  box-shadow: var(--sportik-shadow-md);
-  border-radius: 14px;
-  font-weight: 700;
-}
-
-.note-body-wrap {
-  flex: 1;
-  min-height: 0;
-}
-
-.note-body-input {
-  --background: var(--sportik-surface);
-  --color: var(--sportik-text);
-  --padding-top: 12px;
-  --padding-bottom: 12px;
-  --padding-start: 14px;
-  --padding-end: 14px;
-  border: 1px solid var(--sportik-border);
-  box-shadow: var(--sportik-shadow-md);
-  border-radius: 16px;
-  height: 100%;
-  min-height: 100%;
-}
-
-.note-page-footer {
-  box-shadow: 0 -8px 22px rgba(0, 0, 0, 0.08);
-}
-
-.note-bottom-sheet {
-  background: var(--sportik-surface-glass);
-  border-top: 1px solid var(--sportik-border);
-  backdrop-filter: blur(12px);
-}
-
-.note-date {
-  margin: 0 0 0.6rem;
-  font-size: 0.82rem;
-  color: var(--sportik-text-muted);
-}
-
-.note-footer-stack {
-  background: var(--sportik-surface-glass);
-  backdrop-filter: blur(12px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+.note-form textarea {
+  min-height: 14rem;
 }
 </style>

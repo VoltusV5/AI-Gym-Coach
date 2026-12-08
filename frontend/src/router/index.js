@@ -390,7 +390,16 @@ const routes = [
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
-  routes: [...routes, ...v2Routes],
+  routes: [
+    ...routes,
+    ...v2Routes,
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'PageNotFound',
+      meta: { publicPage: true },
+      component: () => import('@/views/platform/PageNotFound.vue'),
+    },
+  ],
 })
 
 router.beforeEach(async (to) => {

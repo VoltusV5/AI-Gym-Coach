@@ -16,7 +16,7 @@ watch(() => props.exerciseId, load, { immediate: true })
 </script>
 
 <template>
-  <FeaturePage eyebrow="Мой прогресс" title="Динамика упражнения" back="/progress/history">
+  <FeaturePage title="Динамика упражнения" back="/progress/history">
     <div class="feature-stack">
       <RequestState :loading="loading" :error="error" :status="status" :retry="load"
         :empty="data && !data.points.length ? 'Для этого упражнения пока нет рабочих подходов.' : ''" />

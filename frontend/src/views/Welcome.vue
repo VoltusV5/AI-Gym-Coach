@@ -1,45 +1,26 @@
 <template>
   <ion-page>
-    <ion-content fullscreen class="sportik-welcome-content welcome-ion-content">
-      <div class="welcome-bg" aria-hidden="true">
-        <img
-          v-if="apolloLeftUrl"
-          class="welcome-bg-apollo"
-          :src="apolloLeftUrl"
-          alt=""
-        />
-      </div>
-
-      <div class="welcome-wrap ion-padding">
-        <div class="welcome-zone welcome-zone--top">
-          <div class="welcome-badge">
-            <span class="welcome-badge-text">Твой ИИ-тренер в зале</span>
+    <app-header minimal />
+    <ion-content class="club-content">
+      <div class="club-shell welcome-shell">
+        <section class="welcome-cover">
+          <div class="welcome-copy">
+            <h1>Тренировки под ваши цели</h1>
+            <p>Спортик подберёт упражнения, рабочие веса и нагрузку по вашей анкете.</p>
+            <ion-button
+              class="sportik-footer-btn welcome-cta"
+              :disabled="starting"
+              @click="startOnboarding"
+              >Далее</ion-button
+            >
+            <p v-if="startError" class="welcome-error" role="alert">{{ startError }}</p>
+            <div class="feature-row welcome-links">
+              <router-link to="/catalog">Каталог программ</router-link>
+              <router-link to="/auth/login">Войти</router-link>
+            </div>
           </div>
-
-          <div v-if="heroPhotoUrl" class="welcome-hero-photo">
-            <img class="welcome-hero-photo-img" :src="heroPhotoUrl" alt="" />
-          </div>
-        </div>
-
-        <div class="welcome-zone welcome-zone--mid">
-          <p class="welcome-lead">
-            Персональный AI-план: веса и нагрузка автоматически подстраиваются под тебя
-          </p>
-        </div>
-
-        <div class="welcome-zone welcome-zone--bot">
-          <ion-button class="sportik-footer-btn welcome-cta" expand="block" :disabled="starting" @click="startOnboarding">
-            Далее
-          </ion-button>
-
-          <p v-if="startError" role="alert">{{ startError }}</p>
-          <p class="welcome-sub">Займёт меньше минуты</p>
-          <div class="feature-row welcome-links">
-            <RouterLink to="/marketplace">Каталог программ</RouterLink>
-            <RouterLink to="/auth/login">Войти</RouterLink>
-          </div>
-
-        </div>
+          <img :src="workoutCover" alt="" width="768" height="512" fetchpriority="high" />
+        </section>
       </div>
     </ion-content>
   </ion-page>
@@ -52,13 +33,11 @@ import { IonPage, IonContent, IonButton } from '@ionic/vue'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { getWelcomeApolloLeftUrl, getWelcomeHeroPhotoUrl } from '@/utils/localImages'
+import AppHeader from '@/components/navigation/AppHeader.vue'
+import workoutCover from '@/img/club/workout.webp'
 
 const router = useRouter()
 const authStore = useAuthStore()
-
-const apolloLeftUrl = getWelcomeApolloLeftUrl()
-const heroPhotoUrl = getWelcomeHeroPhotoUrl()
 
 const starting = ref(false)
 const startError = ref('')
@@ -78,151 +57,64 @@ const startOnboarding = async () => {
     starting.value = false
   }
 }
-
 </script>
 
 <style scoped>
-.welcome-links { justify-content: center; padding: .65rem 0; }
-.welcome-ion-content {
-  --overflow: hidden;
+.welcome-shell {
+  max-width: 81rem;
 }
-
-.welcome-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
+.welcome-cover {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  border: 1px solid var(--sportik-border);
+  border-radius: var(--sportik-radius-md);
   overflow: hidden;
-}
-
-
-.welcome-bg-apollo {
-  position: absolute;
-  right: 0;
-  left: auto;
-  bottom: 0;
-  width: min(95vw, 400px);
-  max-height: 90%;
-  object-fit: contain;
-  object-position: right bottom;
-  opacity: 0.48;
-  filter: saturate(1.05);
-
-  transform: scale(0.73);
-  transform-origin: right bottom;
-}
-
-.welcome-wrap {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-  max-width: 520px;
-  margin: 0 auto;
-  padding-top: max(0.25rem, env(safe-area-inset-top, 0px));
-  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
-}
-
-
-.welcome-zone--top {
-  flex: 4 1 0;
-  min-height: min(42dvh, 40svh);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  padding-top: 0.25rem;
-}
-
-.welcome-zone--mid {
-  flex: 3 1 0;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.5rem 0;
-}
-
-.welcome-zone--bot {
-  flex: 3 1 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.35rem;
-  padding-bottom: 0.25rem;
-}
-
-.welcome-badge {
   background: var(--sportik-surface);
-  border: 1px solid var(--sportik-border);
-  border-radius: var(--sportik-radius-pill);
-  padding: 0.8rem 1.85rem;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
 }
-
-.welcome-badge-text {
-  font-family: 'Roboto', sans-serif;
-  font-weight: 700;
-  font-size: clamp(1.05rem, 3.2vw, 1.2rem);
-  color: var(--sportik-text);
+.welcome-copy {
+  padding: clamp(1.35rem, 5vw, 4.65rem);
+  align-self: center;
 }
-
-.welcome-hero-photo {
-  width: 100%;
-  max-width: min(94vw, 420px);
-  margin: 0.5rem 0 0;
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.welcome-hero-photo-img {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-height: min(30vh, 280px);
-  object-fit: contain;
-  object-position: center;
-  border-radius: 20px;
-  border: 1px solid var(--sportik-border);
-  box-shadow: var(--sportik-shadow-md);
-}
-
-.welcome-lead {
-  font-family: 'Roboto', sans-serif;
-  font-weight: 700;
-  font-size: clamp(1.15rem, 3.5vw, 1.4rem);
-  line-height: 1.35;
-  color: var(--sportik-text-muted);
+.welcome-copy h1 {
   margin: 0;
-  max-width: 22rem;
-  text-align: center;
+  font-size: clamp(2rem, 4.5vw, 3.8rem);
+  line-height: 1.05;
+  font-weight: 760;
+  letter-spacing: -0.055em;
 }
-
-.welcome-sub {
-  font-family: 'Roboto', sans-serif;
-  font-weight: 500;
-  font-size: 0.95rem;
+.welcome-copy p {
+  margin: 1rem 0 1.4rem;
   color: var(--sportik-text-muted);
-  margin: 0;
-  text-align: center;
+  line-height: 1.55;
 }
-
+.welcome-copy .welcome-error {
+  color: var(--sportik-danger);
+}
+.welcome-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.welcome-links {
+  margin-top: 0.8rem;
+  gap: 0.55rem 1.15rem;
+}
+.welcome-links a {
+  color: var(--sportik-brand);
+  min-height: 44px;
+  align-content: center;
+  text-underline-offset: 0.2em;
+}
 .welcome-cta {
-  width: 100%;
-  max-width: 340px;
-  margin: 0;
+  min-width: 9rem;
 }
-
-.welcome-reset-test {
-  --color: var(--sportik-text-muted);
-  font-size: 0.85rem;
-  margin: 0;
-  text-transform: none;
+@media (max-width: 690px) {
+  .welcome-cover {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .welcome-cover img {
+    max-height: 17rem;
+    aspect-ratio: 1.7;
+  }
 }
 </style>

@@ -8,10 +8,10 @@
     :status="submitStatus"
     @next="submit"
   >
-    <p class="hint">Сначала рост, затем вес — так удобнее сверяться с макетом.</p>
+    <p class="hint">Укажите рост в сантиметрах и вес в килограммах.</p>
     <div class="metrics-row">
       <div class="metric-card">
-        <label class="metric-label" for="onb-height">Рост</label>
+        <label class="metric-label" for="onb-height">Рост <span class="club-visually-hidden">в сантиметрах</span></label>
         <div class="metric-field">
           <input
             id="onb-height"
@@ -24,11 +24,11 @@
             step="1"
             autocomplete="off"
           />
-          <span class="metric-unit">см</span>
+          <span class="metric-unit" aria-hidden="true">см</span>
         </div>
       </div>
       <div class="metric-card">
-        <label class="metric-label" for="onb-weight">Вес</label>
+        <label class="metric-label" for="onb-weight">Вес <span class="club-visually-hidden">в килограммах</span></label>
         <div class="metric-field">
           <input
             id="onb-weight"
@@ -41,7 +41,7 @@
             step="0.1"
             autocomplete="off"
           />
-          <span class="metric-unit">кг</span>
+          <span class="metric-unit" aria-hidden="true">кг</span>
         </div>
       </div>
     </div>
@@ -111,19 +111,19 @@ const submit = async () => {
 
 .metrics-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
   width: 100%;
 }
 
 .metric-card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
 
 .metric-label {
-  font-family: 'Roboto', sans-serif;
   font-weight: 600;
   font-size: 1.25rem;
   color: var(--sportik-text);
@@ -150,13 +150,14 @@ const submit = async () => {
 
 .metric-input-native {
   flex: 1;
+  width: 0;
+  min-height: 36px;
   min-width: 0;
   border: none;
   background: transparent;
   color: var(--sportik-text);
   font: inherit;
-  outline: none;
-  -moz-appearance: textfield;
+  appearance: textfield;
 }
 
 .metric-input-native::-webkit-outer-spin-button,
@@ -175,7 +176,7 @@ const submit = async () => {
 
 @media (max-width: 380px) {
   .metrics-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

@@ -76,7 +76,7 @@ function move(list, from, to) {
 <template>
   <section class="feature-stack" aria-label="Дни и упражнения">
     <article v-for="(day, dayIndex) in days" :key="day.id" class="feature-card">
-      <h3>День {{ dayIndex + 1 }}</h3>
+      <h2>День {{ dayIndex + 1 }}</h2>
       <label>Название дня <input v-model.trim="day.title" required maxlength="200" /></label>
       <fieldset v-for="(exercise, index) in day.exercises" :key="exercise.editorId ?? exercise.position" class="feature-stack">
         <legend>{{ names.get(exercise.exercise_id) ?? `Упражнение №${exercise.exercise_id}` }}</legend>

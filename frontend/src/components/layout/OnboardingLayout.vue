@@ -1,178 +1,88 @@
 <template>
-  <ion-page class="sportik-page">
-    <ion-header class="sportik-header ion-no-border">
-      <ion-toolbar class="sportik-toolbar">
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/" text="" color="dark"></ion-back-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
-
-    <!-- без fullscreen: иначе ion-content рисуется ПОД footer и перехватывает тапы по «Далее» -->
-    <ion-content class="sportik-onboarding-content">
-      <div class="onboarding-stack">
-        <div v-if="progress > 0" class="sportik-progress-strip">
-          <ion-progress-bar :value="progress / 100"></ion-progress-bar>
-        </div>
-
-        <div class="onboarding-inner ion-padding">
+  <ion-page>
+    <app-header minimal />
+    <ion-content class="club-content">
+      <div class="club-shell onboarding-shell">
+        <ion-back-button default-href="/" text="Назад" class="onboarding-back" />
+        <section class="feature-card onboarding-card">
+          <div v-if="progress > 0" class="sportik-progress-strip">
+            <ion-progress-bar :value="progress / 100" aria-label="Прогресс анкеты" />
+          </div>
           <p v-if="stepHint" class="sportik-step-hint">{{ stepHint }}</p>
           <h1 v-if="question" class="sportik-question">{{ question }}</h1>
-          <slot></slot>
-          <RequestState :error="error" :status="status" />
-
-          <!-- Декор сразу под контентом шага, крупнее и плотнее -->
-          <div
-            v-if="showBottomIllustration && (bottomQuestionUrl || bottomExclamUrl)"
-            class="onboarding-deco-row"
-          >
-            <img
-              v-if="bottomQuestionUrl"
-              class="onboarding-deco-img onboarding-deco-img--q"
-              :src="bottomQuestionUrl"
-              alt=""
-            />
-            <img
-              v-if="bottomExclamUrl"
-              class="onboarding-deco-img onboarding-deco-img--e"
-              :src="bottomExclamUrl"
-              alt=""
-            />
-          </div>
-        </div>
+          <slot />
+          <request-state :error="error" :status="status" />
+        </section>
       </div>
     </ion-content>
-
-    <ion-footer class="ion-no-border ion-padding sportik-footer" v-if="hasFooter">
-      <ion-button
-        type="button"
-        class="sportik-footer-btn"
-        expand="block"
-        :disabled="disabled || loading"
-        @click="onNextClick"
-      >
-        {{ nextLabel }}
-      </ion-button>
+    <ion-footer v-if="hasFooter" class="ion-no-border onboarding-footer">
+      <div>
+        <ion-button
+          type="button"
+          class="sportik-footer-btn"
+          expand="block"
+          :disabled="disabled || loading"
+          @click="$emit('next')"
+          >{{ nextLabel }}</ion-button
+        >
+      </div>
     </ion-footer>
   </ion-page>
 </template>
 
 <script setup>
+import AppHeader from '@/components/navigation/AppHeader.vue'
 import RequestState from '@/components/ui/RequestState.vue'
 import {
   IonPage,
-  IonHeader,
-  IonToolbar,
-  IonButtons,
   IonBackButton,
   IonContent,
   IonFooter,
   IonButton,
-  IonProgressBar
+  IonProgressBar,
 } from '@ionic/vue'
-import {
-  getOnboardingBottomIllustrationUrl,
-  getOnboardingExclamationIllustrationUrl
-} from '@/utils/localImages'
 
-const bottomQuestionUrl = getOnboardingBottomIllustrationUrl()
-const bottomExclamUrl = getOnboardingExclamationIllustrationUrl()
-
-const emit = defineEmits(['next'])
-
-const props = defineProps({
+defineEmits(['next'])
+defineProps({
   error: { type: String, default: '' },
   status: { type: Number, default: 0 },
-  question: {
-    type: String,
-    default: ''
-  },
-  stepHint: {
-    type: String,
-    default: 'Ответьте на вопрос'
-  },
-  progress: {
-    type: Number,
-    default: 0
-  },
-  nextLabel: {
-    type: String,
-    default: 'Далее'
-  },
-  disabled: {
-    type: Boolean,
-    default: false
-  },
-  loading: {
-    type: Boolean,
-    default: false
-  },
-  hasFooter: {
-    type: Boolean,
-    default: true
-  },
-  showBottomIllustration: {
-    type: Boolean,
-    default: true
-  }
+  question: { type: String, default: '' },
+  stepHint: { type: String, default: 'Ответьте на вопрос' },
+  progress: { type: Number, default: 0 },
+  nextLabel: { type: String, default: 'Далее' },
+  disabled: Boolean,
+  loading: Boolean,
+  hasFooter: { type: Boolean, default: true },
 })
-
-function onNextClick() {
-  if (props.disabled || props.loading) return
-  emit('next')
-}
 </script>
 
 <style scoped>
-.onboarding-stack {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
+.onboarding-shell {
+  max-width: 46rem;
 }
-
-.onboarding-inner {
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
-  padding-bottom: 1.2rem;
-  position: relative;
-  z-index: 1;
-  flex: 0 0 auto;
+.onboarding-card {
+  padding: clamp(1.05rem, 3.5vw, 2rem);
 }
-
-.onboarding-deco-row {
-  display: flex;
-  flex-direction: row;
-  align-items: flex-end;
-  justify-content: center;
-  gap: 8px;
-  margin-top: 1rem;
-  max-width: 100%;
-}
-
-.onboarding-deco-img {
+.onboarding-back {
   display: block;
-  height: min(42vw, 200px);
-  width: auto;
-  max-width: 48%;
-  object-fit: contain;
-  object-position: center bottom;
+  width: fit-content;
+  margin-bottom: 0.6rem;
 }
-
-.onboarding-deco-img--e {
-  height: min(36vw, 168px);
-  max-width: 40%;
+.onboarding-card .sportik-step-hint {
+  margin: 0;
+  font-size: 0.9rem;
 }
-
-.sportik-footer {
-  --background: transparent;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--sportik-bg) 95%, transparent),
-    transparent
-  );
-  backdrop-filter: blur(8px);
+.onboarding-card .sportik-question {
+  margin: 0 0 0.4rem;
+  overflow-wrap: anywhere;
+}
+.onboarding-footer {
+  background: var(--sportik-bg);
+  border-top: 1px solid var(--sportik-border);
+}
+.onboarding-footer > div {
+  max-width: 46rem;
+  margin-inline: auto;
+  padding: 0.65rem var(--club-gutter) max(0.65rem, env(safe-area-inset-bottom));
 }
 </style>

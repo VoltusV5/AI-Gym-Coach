@@ -16,6 +16,7 @@ import '@ionic/vue/css/flex-utils.css'
 import '@ionic/vue/css/display.css'
 
 import '@/theme/sportik.css'
+import '@/theme/navigation.css'
 import '@/theme/features.css'
 import '@/theme/platform.css'
 import { onSessionExpired, setAuthHeader } from '@/api/api'

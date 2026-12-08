@@ -1,14 +1,9 @@
 <template>
-  <workout-chrome :active-tab-key="chromeTabKey" :show-apollo="false">
-    <ion-header class="ion-no-border session-header">
-      <ion-toolbar class="session-toolbar">
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/home" text="" style="--color: #ffffff;"></ion-back-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+  <workout-chrome>
+    <ion-back-button default-href="/home" text="Назад" class="session-back" />
 
     <div v-if="!hasSlots" class="empty-msg">
+      <h1 class="ex-name">Тренировка</h1>
       <p>Нет упражнений. Вернитесь на главную и сформируйте план.</p>
       <ion-button @click="router.replace('/home')">На главную</ion-button>
     </div>
@@ -26,7 +21,8 @@
             'dot--current-done': st.isCurrent && st.complete,
             'dot--todo': !st.complete && !st.isCurrent
           }"
-          :title="`Упражнение ${i + 1}`"
+          :aria-label="`Упражнение ${i + 1}`"
+          :aria-current="st.isCurrent ? 'step' : undefined"
           @click="session.setCurrentIndex(i)"
         ></button>
       </div>
@@ -45,7 +41,7 @@
               class="video-demo-media"
             />
             <div v-else class="video-placeholder">
-              <span>Демонстрация упражнения</span>
+              <span>Видео для этого упражнения недоступно</span>
             </div>
           </div>
 
@@ -58,6 +54,7 @@
                 :model-value="String(currentSlot?.sets?.[si]?.weightKg ?? '')"
                 class="set-input"
                 inputmode="decimal"
+                :aria-label="`Подход ${si + 1}: вес, кг`"
                 placeholder="Вес, кг"
                 @ion-input="onSetInput(si, 'weightKg', $event.detail.value)"
               />
@@ -65,6 +62,7 @@
                 :model-value="String(currentSlot?.sets?.[si]?.reps ?? '')"
                 class="set-input"
                 inputmode="numeric"
+                :aria-label="`Подход ${si + 1}: повторы`"
                 placeholder="Повторы"
                 @ion-input="onSetInput(si, 'reps', $event.detail.value)"
               />
@@ -72,8 +70,8 @@
           </div>
 
           <div class="nav-row">
-            <ion-button fill="clear" class="nav-arrow-btn" :disabled="currentIndex <= 0" @click="session.goPrev">
-              <ion-icon slot="icon-only" :icon="arrowBack"></ion-icon>
+            <ion-button fill="clear" class="nav-arrow-btn" aria-label="Предыдущее упражнение" :disabled="currentIndex <= 0" @click="session.goPrev">
+              <ion-icon slot="icon-only" :icon="arrowBack" aria-hidden="true"></ion-icon>
             </ion-button>
             <div class="nav-center-wrap">
               <ion-button
@@ -82,7 +80,7 @@
                 class="swap-btn"
                 @click="goChangeExercise"
               >
-                <ion-icon :icon="swapHorizontalOutline" slot="start" />
+                <ion-icon :icon="swapHorizontalOutline" slot="start" aria-hidden="true" />
                 Поменять упражнение
               </ion-button>
               <p v-else class="swap-hint">Для этого слота в плане только одна вариация.</p>
@@ -90,10 +88,11 @@
             <ion-button
               fill="clear"
               class="nav-arrow-btn"
+              aria-label="Следующее упражнение"
               :disabled="currentIndex >= slotCount - 1"
               @click="session.goNext"
             >
-              <ion-icon slot="icon-only" :icon="arrowForward"></ion-icon>
+              <ion-icon slot="icon-only" :icon="arrowForward" aria-hidden="true"></ion-icon>
             </ion-button>
           </div>
 
@@ -123,9 +122,6 @@ defineOptions({ name: 'WorkoutExerciseScreen' })
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  IonHeader,
-  IonToolbar,
-  IonButtons,
   IonBackButton,
   IonButton,
   IonInput,
@@ -149,7 +145,6 @@ const submitStatus = ref(0)
 const auth = useAuthStore()
 
 
-const chromeTabKey = computed(() => (route.query.context === 'home' ? 'main' : 'workout'))
 
 /** Submit the legacy session once and save the result in the current tab. */
 async function finishWorkout() {
@@ -210,20 +205,7 @@ function goChangeExercise() {
 </script>
 
 <style scoped>
-.session-header {
-  box-shadow: none;
-}
-
-.session-toolbar {
-  --background: transparent;
-  --border-width: 0;
-}
-
-.session-title {
-  font-weight: 600;
-  font-size: 1rem;
-  color: var(--sportik-text);
-}
+.session-back { display: block; width: fit-content; margin-bottom: .45rem; }
 
 .empty-msg {
   text-align: center;
@@ -416,29 +398,29 @@ function goChangeExercise() {
   border: none;
   padding: 0;
   cursor: pointer;
-  background: #bdbdbd;
+  background: var(--sportik-border);
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
 
 .dot--todo {
-  background: #bdbdbd;
+  background: var(--sportik-border);
 }
 
 .dot--done {
-  background: #2dd36f;
+  background: var(--sportik-success);
 }
 
 .dot--current {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sportik-brand) 50%, transparent);
-  background: #bdbdbd;
+  background: var(--sportik-border);
   transform: scale(1.15);
 }
 
 .dot--current-done {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--sportik-brand) 50%, transparent);
-  background: #2dd36f;
+  background: var(--sportik-success);
   transform: scale(1.15);
 }
 

@@ -1,47 +1,38 @@
 <template>
   <ion-page>
-    <ion-content class="sportik-generating-content ion-padding ion-text-center" fullscreen>
-      <div
-        v-if="workoutBgUrl"
-        class="generating-bg"
-        :style="{ backgroundImage: `url(${workoutBgUrl})` }"
-        aria-hidden="true"
-      ></div>
-      <div v-if="errorMsg" class="error-content">
-        <div class="error-icon-wrapper">
-          <ion-icon :icon="alertCircleOutline" color="danger"></ion-icon>
-        </div>
-        <h3>Ошибка генерации</h3>
-        <p>{{ errorMsg }}</p>
-        <ion-button expand="block" mode="ios" class="sportik-footer-btn" @click="retry">
-          Попробовать ещё раз
-        </ion-button>
-        <ion-button fill="clear" color="medium" @click="router.replace('/profile')">
-          Открыть тренировочный профиль
-        </ion-button>
-      </div>
-
-      <div v-else class="generating-container">
-        <!-- Анимация загрузки -->
-        <div class="animation-wrapper">
-          <ion-spinner name="crescent" color="primary" class="main-spinner"></ion-spinner>
-          <div class="pulse-ring"></div>
+    <app-header minimal />
+    <ion-content class="club-content ion-text-center">
+      <div class="club-shell generation-shell">
+        <div v-if="errorMsg" class="error-content">
+          <div class="error-icon-wrapper">
+            <ion-icon :icon="alertCircleOutline" color="danger" aria-hidden="true"></ion-icon>
+          </div>
+          <h1>Ошибка генерации</h1>
+          <p>{{ errorMsg }}</p>
+          <ion-button expand="block" mode="ios" class="sportik-footer-btn" @click="retry">
+            Попробовать ещё раз
+          </ion-button>
+          <ion-button fill="clear" color="medium" @click="router.replace('/profile')">
+            Открыть тренировочный профиль
+          </ion-button>
         </div>
 
-        <div class="text-content">
-          <transition name="fade" mode="out-in">
-            <h2 :key="currentQuoteIndex">{{ quotes[currentQuoteIndex] }}</h2>
-          </transition>
-          <p>Это займёт всего несколько секунд...</p>
-        </div>
+        <div v-else class="generating-container">
+          <div class="animation-wrapper">
+            <ion-spinner name="crescent" color="primary" class="main-spinner"></ion-spinner>
+          </div>
 
-        <div class="progress-bar-wrapper">
-          <ion-progress-bar :value="progress"></ion-progress-bar>
-          <span class="progress-text">{{ Math.round(progress * 100) }}%</span>
-        </div>
+          <div class="text-content">
+            <transition name="fade" mode="out-in">
+              <h1 :key="currentQuoteIndex">{{ quotes[currentQuoteIndex] }}</h1>
+            </transition>
+            <p>Это займёт всего несколько секунд...</p>
+          </div>
 
-        <div class="footer-hint">
-          <p>Учитываем ваши цели и уровень... Осталось совсем немного!</p>
+          <div class="progress-bar-wrapper">
+            <ion-progress-bar :value="progress"></ion-progress-bar>
+            <span class="progress-text">{{ Math.round(progress * 100) }}%</span>
+          </div>
         </div>
       </div>
     </ion-content>
@@ -57,7 +48,7 @@ import { useAuthStore } from '@/stores/auth'
 import api from '@/api/api'
 
 import { useRouter } from 'vue-router'
-import { getWorkoutBackgroundImageUrl } from '@/utils/localImages'
+import AppHeader from '@/components/navigation/AppHeader.vue'
 
 const authStore = useAuthStore()
 let generationKey = crypto.randomUUID()
@@ -75,8 +66,6 @@ onIonViewWillLeave(() => {
   generating = false
 })
 const router = useRouter()
-
-const workoutBgUrl = getWorkoutBackgroundImageUrl()
 
 const progress = ref(0)
 const errorMsg = ref(null)
@@ -170,153 +159,38 @@ onUnmounted(() => {
 </script>
 
 <style scoped>
-.generating-bg {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background-size: cover;
-  background-position: center top;
-  opacity: 0.22;
-  pointer-events: none;
+.generation-shell {
+  max-width: 40rem;
 }
-
-.generating-container {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  min-height: 100%;
-  padding: 2rem;
-  gap: 1.4rem;
-}
-
-.animation-wrapper {
-  position: relative;
-  width: 112px;
-  height: 112px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.main-spinner {
-  width: 80px;
-  height: 80px;
-  z-index: 2;
-}
-
-.pulse-ring {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  background: var(--ion-color-primary);
-  opacity: 0.2;
-  animation: pulse 2s infinite ease-out;
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(0.5);
-    opacity: 0.5;
-  }
-  100% {
-    transform: scale(1.5);
-    opacity: 0;
-  }
-}
-
-.text-content h2 {
-  font-size: 1.35rem;
-  font-weight: 700;
-  margin-bottom: 0.5rem;
-  min-height: 4rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.text-content p {
-  color: var(--ion-color-medium);
-}
-
-.progress-bar-wrapper {
-  width: 100%;
-  max-width: 300px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.progress-text {
-  font-weight: 700;
-  color: var(--sportik-brand);
-}
-
-.footer-hint {
-  padding: 0 2rem;
-  color: var(--sportik-text-muted);
-  font-size: 0.9rem;
-  text-align: center;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.5s ease;
-}
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-}
-
+.generating-container,
 .error-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1.5rem;
-  padding: 2.5rem;
-  min-height: 100%;
-  position: relative;
-  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: clamp(1.25rem, 5vw, 3rem);
+  background: var(--sportik-surface);
+  border: 1px solid var(--sportik-border);
+  border-radius: var(--sportik-radius-md);
 }
-
-.error-icon-wrapper {
-  font-size: 5rem;
-  margin-bottom: -0.5rem;
-  animation: shake 0.5s ease-in-out;
-}
-
-.error-content h3 {
-  font-size: 1.6rem;
-  font-weight: 800;
+.generation-shell h1 {
   margin: 0;
-  color: var(--sportik-text);
+  font-size: clamp(1.45rem, 4vw, 2rem);
+  font-weight: 750;
 }
-
-.error-content p {
-  font-size: 1.05rem;
-  line-height: 1.5;
+.generation-shell p {
   color: var(--sportik-text-muted);
-  max-width: 320px;
-  margin-bottom: 0.5rem;
 }
-
-@keyframes shake {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  25% {
-    transform: translateX(-8px);
-  }
-  50% {
-    transform: translateX(8px);
-  }
-  75% {
-    transform: translateX(-4px);
-  }
+.generation-shell ion-icon,
+.main-spinner {
+  width: 2rem;
+  height: 2rem;
+}
+.progress-bar-wrapper {
+  width: min(100%, 22rem);
+}
+.progress-bar-wrapper ion-progress-bar {
+  height: 6px;
+  border-radius: 6px;
+  margin-bottom: 0.5rem;
 }
 </style>

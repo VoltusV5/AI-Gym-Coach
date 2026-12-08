@@ -54,7 +54,7 @@ function submit() {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Администрирование" :title="programs ? 'Модерация программ' : 'Проверка тренеров'" back="/settings">
+  <FeaturePage :title="programs ? 'Модерация программ' : 'Проверка тренеров'" back="/settings">
     <div class="feature-stack">
       <p v-if="saved" class="feature-state feature-success" role="status">Решение сохранено</p>
       <article v-for="item in canSee ? items : []" :key="item.id" class="feature-card">

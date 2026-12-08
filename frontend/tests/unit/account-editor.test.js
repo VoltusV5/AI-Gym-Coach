@@ -10,6 +10,7 @@ import { useNotesStore } from '@/stores/notes'
 vi.mock('vue-router', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   useRoute: () => ({ path: '/notes/note-a', params: { id: 'note-a' } }),
+  onBeforeRouteLeave: vi.fn(),
   RouterLink: { template: '<a><slot /></a>' },
   RouterView: { template: '<div />' }
 }))

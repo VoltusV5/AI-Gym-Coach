@@ -270,17 +270,19 @@ export const useNutritionStore = defineStore('nutrition', {
       }
       if (payload.consumed_at) body.consumed_at = payload.consumed_at
       const { data } = await api.post('/api/v1/nutrition/entries', body)
-      if (data) this.mergeServerEntry(data)
-      await this.hydrateAll(this.day)
       requireCurrentRequest(scope)
-      if (data?.id != null && !this.entries.some((e) => Number(e.id) === Number(data.id))) {
-        this.mergeServerEntry(data)
-        await this.fetchDashboard(this.day)
-      }
+      if (data) this.mergeServerEntry(data)
       try {
+        await this.hydrateAll(this.day)
+        requireCurrentRequest(scope)
+        if (data?.id != null && !this.entries.some((e) => Number(e.id) === Number(data.id))) {
+          this.mergeServerEntry(data)
+          await this.fetchDashboard(this.day)
+        }
         await this.fetchStats()
       } catch {
-        // Local cache is optional when browser storage is unavailable.
+        // The entry is already saved even if refreshing the journal fails.
+        requireCurrentRequest(scope)
       }
       return data
     },

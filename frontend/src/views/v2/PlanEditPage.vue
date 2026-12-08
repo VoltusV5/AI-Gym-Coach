@@ -89,7 +89,7 @@ function save() {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Конструктор" title="Редактор плана" subtitle="Настройте порядок, нагрузку и расписание тренировок." :back="`/v2/plans/${planId}`">
+  <FeaturePage title="Редактор плана" subtitle="Настройте порядок, нагрузку и расписание тренировок." :back="`/v2/plans/${planId}`">
     <div class="feature-stack">
       <RequestState :loading="loading" :error="error" :status="status" :retry="load" />
       <form v-if="draft && status !== 401" class="feature-stack" @submit.prevent="save">

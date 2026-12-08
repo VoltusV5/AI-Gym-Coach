@@ -41,7 +41,7 @@ function archive() {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Мои планы" :title="plan?.title ?? 'План тренировки'" back="/v2/plans">
+  <FeaturePage :title="plan?.title ?? 'План тренировки'" back="/v2/plans">
     <RequestState :loading="loading" :error="error" :status="status" :retry="load" />
     <div v-if="plan" class="feature-stack">
       <section class="feature-card">

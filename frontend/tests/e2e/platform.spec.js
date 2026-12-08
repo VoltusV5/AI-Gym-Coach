@@ -118,7 +118,9 @@ test('catalog, filters and confirmed free access', async ({ page }) => {
     }),
   )
   await page.goto('/catalog')
-  await expect(page.getByRole('heading', { name: 'Найдите свой тренировочный план' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Каталог программ' })).toBeVisible()
+  const filters = page.getByRole('button', { name: 'Фильтры', exact: true })
+  if (await filters.isVisible()) await filters.click()
   await page.getByRole('combobox', { name: /^Уровень/ }).selectOption('beginner')
   const filtered = page.waitForRequest(
     (request) =>
@@ -384,15 +386,15 @@ test('small screens keep actions and all navigation inside the viewport', async 
       .map((node) => node.textContent?.trim() || node.tagName)
   })
   expect(overflow).toEqual([])
-  await page.getByText('Все разделы', { exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Управление', exact: true })).toBeVisible()
+  await page.getByLabel('Меню профиля', { exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Управление платформой', exact: true })).toBeVisible()
   page.once('dialog', (dialog) => dialog.accept())
-  await page.getByRole('link', { name: 'Управление', exact: true }).click()
+  await page.getByRole('link', { name: 'Управление платформой', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Управление платформой' })).toBeVisible()
   await expect(page.locator('ion-router-outlet > .ion-page:visible')).toHaveCount(1)
   await expect(page.getByRole('link', { name: 'Мои планы', exact: true })).toBeVisible()
   await expect(
-    page.locator('ion-router-outlet > .ion-page:visible .platform-extra-menu'),
+    page.locator('ion-router-outlet > .ion-page:visible .club-account'),
   ).not.toHaveAttribute('open', '')
 })
 

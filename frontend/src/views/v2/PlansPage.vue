@@ -13,7 +13,7 @@ onIonViewWillEnter(reset)
 </script>
 
 <template>
-  <FeaturePage eyebrow="Тренировки" title="Мои планы" subtitle="Создавайте тренировки с нуля или адаптируйте план от Спортика." tab="plans">
+  <FeaturePage title="Мои планы" subtitle="Создавайте тренировки с нуля или адаптируйте план от Спортика.">
     <template #actions>
       <div class="feature-row">
         <RouterLink class="feature-button secondary" to="/v2/plans/new">Создать план</RouterLink>

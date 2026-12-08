@@ -1,0 +1,242 @@
+.club-shell {
+  width: min(100%, 94rem);
+  margin-inline: auto;
+  padding: clamp(1.25rem, 3.2vw, 3rem) var(--club-gutter) max(2rem, env(safe-area-inset-bottom));
+}
+
+.club-content {
+  --background: var(--sportik-bg);
+}
+
+.club-header {
+  background: var(--sportik-surface);
+  border-bottom: 1px solid var(--sportik-border);
+}
+
+.club-header ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --min-height: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  overflow: visible;
+  contain: none;
+}
+
+.club-header ion-toolbar::part(container) {
+  overflow: visible;
+  contain: none;
+}
+
+.club-header-inner {
+  width: min(100%, 94rem);
+  min-height: 4.65rem;
+  margin-inline: auto;
+  padding-inline: var(--club-gutter);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: clamp(0.75rem, 3.6vw, 4rem);
+}
+
+.club-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  color: var(--sportik-text);
+  font-size: clamp(1.35rem, 2.45vw, 2rem);
+  font-weight: 800;
+  letter-spacing: -0.055em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.club-mark {
+  display: grid;
+  gap: 0.16em;
+  width: 1.06em;
+  transform: skewX(-15deg);
+}
+
+.club-mark::before,
+.club-mark::after {
+  content: '';
+  display: block;
+  height: 0.37em;
+  background: var(--sportik-brand);
+  border-radius: 100% 0 100% 0;
+}
+
+.club-mark::before {
+  margin-left: 0.1em;
+}
+.club-mark::after {
+  margin-right: 0.1em;
+}
+
+.club-nav {
+  min-width: 0;
+  min-height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: stretch;
+  gap: clamp(0.5rem, 2.25vw, 2rem);
+}
+
+.club-nav a {
+  position: relative;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sportik-text-soft);
+  font-weight: 600;
+  font-size: clamp(0.86rem, 1.48vw, 1.05rem);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.club-nav a:hover,
+.club-nav .club-nav-active {
+  color: var(--sportik-text);
+}
+
+.club-nav .club-nav-active::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0.45rem;
+  height: 2px;
+  background: var(--sportik-brand);
+  border-radius: 2px;
+}
+
+.club-utilities {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  justify-self: end;
+}
+.club-icon-link,
+.club-login {
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-grid;
+  place-items: center;
+  color: var(--sportik-text);
+  border-radius: 50%;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.club-icon-link ion-icon {
+  font-size: 1.55rem;
+}
+.club-icon-link:hover,
+.club-login:hover {
+  background: var(--sportik-surface-soft);
+}
+.club-login {
+  border-radius: 0.65rem;
+  padding-inline: 0.55rem;
+  font-weight: 650;
+}
+.club-profile {
+  background: var(--sportik-surface-soft);
+}
+.club-profile::-webkit-details-marker {
+  display: none;
+}
+
+.club-account {
+  position: relative;
+}
+.club-account-links {
+  position: absolute;
+  z-index: 3;
+  inset: calc(100% + 0.5rem) 0 auto auto;
+  width: min(16rem, calc(100vw - 2rem));
+  max-height: min(66svh, 31rem);
+  overflow: auto;
+  display: grid;
+  padding: 0.4rem;
+  border: 1px solid var(--sportik-border);
+  border-radius: var(--sportik-radius-sm);
+  background: var(--sportik-surface);
+  box-shadow: var(--sportik-shadow-lg);
+}
+
+.club-account-links a,
+.club-account-links button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--sportik-text);
+  background: transparent;
+  text-align: start;
+  text-decoration: none;
+  font: inherit;
+  cursor: pointer;
+}
+.club-account-links a:hover,
+.club-account-links button:hover {
+  background: var(--sportik-surface-soft);
+}
+
+.club-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:where(.club-shell, .club-header) :focus-visible {
+  outline: 2px solid var(--sportik-brand);
+  outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  .club-header-inner {
+    min-height: 3.75rem;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .club-nav {
+    grid-area: 2 / 1 / 3 / -1;
+    justify-content: space-between;
+    gap: 0.3rem;
+  }
+  .club-nav .club-nav-active::after {
+    bottom: 0;
+  }
+}
+@media (max-width: 350px) {
+  .club-nav a {
+    font-size: 0.75rem;
+  }
+  .club-utilities {
+    gap: 0;
+  }
+}
+
+.club-skip-link {
+  position: fixed;
+  inset: max(0.6rem, env(safe-area-inset-top)) auto auto var(--club-gutter);
+  z-index: 20;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--sportik-radius-sm);
+  background: var(--sportik-surface);
+  color: var(--sportik-text);
+  transform: translateY(calc(-100% - max(1rem, env(safe-area-inset-top))));
+}
+.club-skip-link:focus {
+  transform: none;
+  outline: 2px solid var(--sportik-brand);
+  outline-offset: 3px;
+}

@@ -22,7 +22,7 @@ watch([() => props.sessionId, () => auth.token], load, { immediate: true })
 </script>
 
 <template>
-  <FeaturePage eyebrow="Мой прогресс" :title="success && data ? 'Тренировка сохранена' : 'Тренировка'" back="/progress/history">
+  <FeaturePage :title="success && data ? 'Тренировка сохранена' : 'Тренировка'" back="/progress/history">
     <div class="feature-stack">
       <RequestState :loading="loading" :error="error" :status="status" :retry="load" />
       <template v-if="data">

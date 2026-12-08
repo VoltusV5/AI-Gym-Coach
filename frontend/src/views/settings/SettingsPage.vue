@@ -54,7 +54,7 @@ async function showAchievement(achievement) {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Аккаунт" title="Профиль и настройки" subtitle="Анкета, достижения и дополнительные инструменты." tab="settings">
+  <FeaturePage title="Профиль и настройки" subtitle="Анкета, достижения и дополнительные инструменты.">
     <div class="feature-stack">
       <nav class="feature-card" aria-label="Настройки и инструменты">
         <div class="feature-row">

@@ -13,7 +13,7 @@ onIonViewWillEnter(reset)
 </script>
 
 <template>
-  <FeaturePage eyebrow="Кабинет тренера" title="Мои программы" subtitle="Готовьте черновики и отправляйте версии на модерацию." back="/trainer/profile">
+  <FeaturePage title="Мои программы" subtitle="Готовьте черновики и отправляйте версии на модерацию." back="/trainer/profile">
     <template #actions>
       <RouterLink v-if="!loading && !error" class="feature-button secondary" to="/trainer/programs/new">Новая программа</RouterLink>
     </template>

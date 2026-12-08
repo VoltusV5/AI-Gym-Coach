@@ -54,14 +54,11 @@ onMounted(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background:
-    radial-gradient(circle at 0% 0%, rgba(var(--sportik-brand-rgb), 0.22), transparent 36%),
-    radial-gradient(circle at 100% 100%, rgba(109, 91, 255, 0.2), transparent 40%),
-    var(--sportik-bg);
+  background: var(--sportik-bg);
   z-index: 9999;
   gap: 1rem;
   text-align: center;
-  font-family: var(--ion-font-family, 'Roboto', sans-serif);
+  font-family: var(--ion-font-family, system-ui, sans-serif);
 }
 
 .loader-card {

@@ -56,6 +56,6 @@ async function saveManual() {
 .quick-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .save-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
 .field { --background: var(--sportik-surface); --color: var(--sportik-text); border-radius: 10px; border: 1px solid var(--sportik-border); }
-.water-ok { border-color: color-mix(in srgb, #22c55e 70%, var(--sportik-border)); box-shadow: 0 0 0 1px color-mix(in srgb, #22c55e 42%, transparent), var(--sportik-shadow-md); background: color-mix(in srgb, #22c55e 14%, var(--sportik-surface-soft)); }
+.water-ok { border-color: color-mix(in srgb, var(--sportik-success) 70%, var(--sportik-border)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--sportik-success) 42%, transparent), var(--sportik-shadow-md); background: color-mix(in srgb, var(--sportik-success) 14%, var(--sportik-surface-soft)); }
 @media (max-width: 760px) { .quick-row, .save-row { grid-template-columns: 1fr; } }
 </style>

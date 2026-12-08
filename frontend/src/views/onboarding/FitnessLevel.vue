@@ -8,8 +8,8 @@
     :status="submitStatus"
     @next="submit"
   >
-    <ion-list lines="none" class="options-list">
-      <ion-radio-group v-model="fitnessLevel">
+    <div class="options-list">
+      <ion-radio-group aria-label="Уровень подготовки" v-model="fitnessLevel">
         <ion-item
           v-for="item in fitnessLevels"
           :key="item.value"
@@ -22,13 +22,13 @@
           </ion-radio>
         </ion-item>
       </ion-radio-group>
-    </ion-list>
+    </div>
   </onboarding-layout>
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { IonList, IonRadioGroup, IonItem, IonRadio } from '@ionic/vue'
+import { IonRadioGroup, IonItem, IonRadio } from '@ionic/vue'
 import OnboardingLayout from '@/components/layout/OnboardingLayout.vue'
 import { apiStatus, errorText } from '@/api/v2'
 import { useAuthStore } from '@/stores/auth'
@@ -69,6 +69,7 @@ const submit = async () => {
 
 <style scoped>
 .options-list {
+  min-width: 0;
   background: transparent;
   padding: 0;
 }
@@ -89,8 +90,11 @@ const submit = async () => {
 }
 
 ion-radio {
+  min-width: 0;
   width: 100%;
   font-weight: 600;
+  white-space: normal;
+  overflow-wrap: anywhere;
   font-size: 1.15rem;
 }
 </style>

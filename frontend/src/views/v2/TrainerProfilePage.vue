@@ -58,7 +58,7 @@ function save() {
 </script>
 
 <template>
-  <FeaturePage :eyebrow="isPublic ? 'Тренеры' : 'Кабинет тренера'" :title="isPublic ? data?.display_name ?? 'Профиль тренера' : 'Профессиональный профиль'"
+  <FeaturePage :title="isPublic ? data?.display_name ?? 'Профиль тренера' : 'Профессиональный профиль'"
     :back="isPublic ? '/marketplace' : '/settings'">
     <div class="feature-stack">
       <RequestState :loading="loading" :error="error" :status="status" :retry="load" />

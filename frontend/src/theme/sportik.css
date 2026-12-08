@@ -1,20 +1,23 @@
 :root {
-  --sportik-bg: #f4f7ff;
+  --sportik-bg: #f5f1eb;
   --sportik-surface: #ffffff;
-  --sportik-surface-soft: #f8faff;
-  --sportik-surface-glass: rgba(255, 255, 255, 0.82);
-  --sportik-brand: #3f8cff;
-  --sportik-brand-rgb: 63, 140, 255;
-  --sportik-brand-2: #6d5bff;
-  --sportik-success: #2ec47c;
-  --sportik-warning: #ffb648;
-  --sportik-danger: #ff5c7d;
-  --sportik-text: #131a2a;
-  --sportik-text-muted: #6c768f;
-  --sportik-text-soft: #4f5973;
-  --sportik-border: #e4e9f5;
-  --sportik-shadow-md: 0 10px 24px rgba(20, 35, 80, 0.08);
-  --sportik-shadow-lg: 0 18px 40px rgba(15, 30, 70, 0.12);
+  --sportik-surface-soft: #edf1e8;
+  --sportik-surface-glass: #ffffff;
+  --sportik-brand: #226044;
+  --sportik-brand-rgb: 34, 96, 68;
+  --sportik-brand-2: #174d38;
+  --sportik-action: #ad3b1d;
+  --sportik-price: #ad3b1d;
+  --club-gutter: clamp(0.85rem, 3.15vw, 3rem);
+  --sportik-success: #21654b;
+  --sportik-warning: #88530c;
+  --sportik-danger: #a63426;
+  --sportik-text: #122e26;
+  --sportik-text-muted: #55645b;
+  --sportik-text-soft: #47594e;
+  --sportik-border: #e0dbd2;
+  --sportik-shadow-md: 0 5px 16px #3333200b;
+  --sportik-shadow-lg: 0 12px 32px #33332018;
   --sportik-radius-sm: 12px;
   --sportik-radius-md: 16px;
   --sportik-radius-lg: 22px;
@@ -27,30 +30,35 @@
   --sportik-space-5: 20px;
   --sportik-space-6: 24px;
 
-  --ion-font-family: 'Roboto', system-ui, sans-serif;
+  --ion-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --ion-background-color: var(--sportik-bg);
   --ion-text-color: var(--sportik-text);
-  --ion-color-primary: var(--sportik-brand);
-  --ion-color-primary-rgb: var(--sportik-brand-rgb);
+  --ion-color-primary: var(--sportik-action);
+  --ion-color-primary-rgb: 173, 59, 29;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #377be0;
-  --ion-color-primary-tint: #5799ff;
-  --ion-color-medium: #8892aa;
+  --ion-color-primary-shade: #96351a;
+  --ion-color-primary-tint: #cb512c;
+  --ion-color-medium: #55645b;
 }
 
 html.dark-theme {
-  --sportik-bg: #0d1320;
-  --sportik-surface: #161f33;
-  --sportik-surface-soft: #1b253c;
-  --sportik-surface-glass: rgba(20, 30, 52, 0.88);
-  --sportik-brand: #6f9cff;
-  --sportik-brand-rgb: 111, 156, 255;
-  --sportik-brand-2: #8c7cff;
-  --sportik-text: #f0f4ff;
-  --sportik-text-muted: #a9b2c8;
-  --sportik-text-soft: #d8def0;
-  --sportik-border: #2d3b5c;
+  color-scheme: dark;
+  --sportik-action: #a63c23;
+  --sportik-price: #ffc0a2;
+  --sportik-danger: #ffad9f;
+  --sportik-success: #a1d9b8;
+  --sportik-bg: #17221d;
+  --sportik-surface: #202d25;
+  --sportik-surface-soft: #273a2f;
+  --sportik-surface-glass: #202d25;
+  --sportik-brand: #9ed0b1;
+  --sportik-brand-rgb: 158, 208, 177;
+  --sportik-brand-2: #76b192;
+  --sportik-text: #f4f6ed;
+  --sportik-text-muted: #c3d0c6;
+  --sportik-text-soft: #d6e0d7;
+  --sportik-border: #3e5044;
   --sportik-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.26);
   --sportik-shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.34);
   --ion-background-color: var(--sportik-bg);
@@ -61,18 +69,10 @@ ion-back-button {
   --color: var(--sportik-text);
 }
 
-.sportik-onboarding-content {
-  --background:
-    radial-gradient(circle at 0% 0%, rgba(var(--sportik-brand-rgb), 0.2), transparent 38%),
-    radial-gradient(circle at 100% 10%, rgba(109, 91, 255, 0.16), transparent 42%),
-    var(--sportik-bg);
-}
-
-.sportik-welcome-content {
-  --background:
-    radial-gradient(circle at 85% 5%, rgba(109, 91, 255, 0.2), transparent 40%),
-    radial-gradient(circle at 0% 100%, rgba(var(--sportik-brand-rgb), 0.22), transparent 44%),
-    var(--sportik-bg);
+.sportik-onboarding-content,
+.sportik-welcome-content,
+.sportik-generating-content {
+  --background: var(--sportik-bg);
 }
 
 .sportik-header ion-toolbar {
@@ -88,11 +88,7 @@ ion-back-button {
 
 .sportik-progress-strip ion-progress-bar {
   --background: color-mix(in srgb, var(--sportik-brand) 18%, transparent);
-  --progress-background: linear-gradient(
-    90deg,
-    var(--sportik-brand) 0%,
-    var(--sportik-brand-2) 100%
-  );
+  --progress-background: var(--sportik-brand);
   height: 6px;
   border-radius: 999px;
 }
@@ -115,9 +111,9 @@ ion-back-button {
 }
 
 .sportik-footer-btn {
-  --background: linear-gradient(135deg, var(--sportik-brand), var(--sportik-brand-2));
-  --background-hover: linear-gradient(135deg, #4e96ff, #7a6aff);
-  --background-activated: linear-gradient(135deg, #3e82dc, #6758dd);
+  --background: var(--sportik-action);
+  --background-hover: #96351a;
+  --background-activated: #842d16;
   --color: #fff;
   --border-radius: var(--sportik-radius-md);
   --box-shadow: var(--sportik-shadow-md);
@@ -150,12 +146,6 @@ ion-back-button {
 ion-radio {
   --color: var(--sportik-text-muted);
   --color-checked: var(--sportik-brand);
-}
-
-.sportik-generating-content {
-  --background:
-    radial-gradient(circle at 50% 0%, rgba(var(--sportik-brand-rgb), 0.22), transparent 42%),
-    var(--sportik-bg);
 }
 
 .sportik-glass-card {

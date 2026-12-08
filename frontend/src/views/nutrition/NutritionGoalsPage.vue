@@ -4,7 +4,7 @@
       <p class="block-title">Цель по весу</p>
       <p class="stats-line">Текущий вес: {{ currentWeight.toFixed(1) }} кг</p>
       <p class="stats-line">Желаемый вес: {{ targetWeight.toFixed(1) }} кг</p>
-      <ion-range v-model="targetDelta" :min="-15" :max="15" :step="0.5" pin />
+      <ion-range label="Изменение веса, кг" v-model="targetDelta" :min="-15" :max="15" :step="0.5" pin />
       <div class="goal-row">
         <ion-button @click="recalcBySlider">Сохранить цель</ion-button>
       </div>
@@ -159,8 +159,8 @@ async function recalcBySlider() {
 .chart-row { display: grid; grid-template-columns: 48px 1fr 54px; gap: 8px; align-items: center; }
 .day, .value { font-size: 0.78rem; color: var(--sportik-text-muted); }
 .bar-wrap { height: 10px; background: color-mix(in srgb, var(--sportik-border) 42%, transparent); border-radius: 999px; overflow: hidden; }
-.bar { height: 100%; background: linear-gradient(90deg, var(--sportik-brand), var(--sportik-brand-2)); border-radius: 999px; }
-.bar--weight { background: linear-gradient(90deg, #4da7ff, #7a5cff); }
+.bar { height: 100%; background: var(--sportik-brand); border-radius: 999px; }
+.bar--weight { background: var(--sportik-price); }
 .water-list { display: grid; gap: 6px; }
 .water-item { margin: 0; color: var(--sportik-text-muted); }
 .empty-msg { margin: 0; color: var(--sportik-text-muted); font-size: 0.9rem; }

@@ -1,27 +1,20 @@
 <template>
   <ion-page class="ai-chat-page">
-    <ion-header class="ion-no-border chat-header">
-      <ion-toolbar class="chat-toolbar">
-        <ion-buttons slot="start">
-          <ion-back-button default-href="/workout-tools" text="" color="dark"></ion-back-button>
-        </ion-buttons>
-        <div class="header-center">
-          <ion-title class="chat-title">AI Тренер</ion-title>
-          <span class="chat-status">онлайн</span>
-        </div>
-      </ion-toolbar>
-    </ion-header>
-
-    <ion-content class="chat-content" fullscreen>
+    <app-header />
+    <ion-content class="club-content chat-content">
+      <h1 class="club-shell chat-title">AI-тренер</h1>
       <div class="chat-messages-container">
-        <div v-if="error" class="chat-error-msg">
+        <div v-if="error" class="chat-error-msg" role="alert">
           {{ error }}
         </div>
 
         <div v-if="messages.length === 0 && !isLoading" class="chat-welcome">
-          <div class="welcome-badge">🤖</div>
+          <ion-icon :icon="sparklesOutline" class="welcome-icon" aria-hidden="true" />
           <p class="welcome-title">Привет! Я ваш персональный AI-тренер.</p>
-          <p class="welcome-subtitle">Задайте мне любой вопрос по технике выполнения упражнений, подбору весов, замене элементов или составлению программы.</p>
+          <p class="welcome-subtitle">
+            Задайте мне любой вопрос по технике выполнения упражнений, подбору весов, замене
+            элементов или составлению программы.
+          </p>
         </div>
 
         <div class="message-list">
@@ -34,7 +27,11 @@
             <div class="message-bubble">
               <div
                 class="message-text md-rendered-content"
-                v-html="renderMarkdown(msg.displayedContent !== undefined ? msg.displayedContent : msg.content)"
+                v-html="
+                  renderMarkdown(
+                    msg.displayedContent !== undefined ? msg.displayedContent : msg.content,
+                  )
+                "
               ></div>
               <span v-if="animatingMessageIndex === index" class="blinking-cursor"></span>
             </div>
@@ -56,16 +53,18 @@
             v-model="inputMessage"
             type="text"
             class="chat-text-input"
-            placeholder="Спросите AI тренера..."
+            placeholder="Задайте вопрос…"
+            aria-label="Ваш вопрос"
             :disabled="isLoading"
           />
           <button
             type="submit"
             class="chat-send-btn"
             :disabled="!inputMessage.trim() || isLoading"
+            aria-label="Отправить"
             title="Отправить"
           >
-            <ion-icon :icon="sendOutline" class="send-icon" />
+            <ion-icon :icon="sendOutline" class="send-icon" aria-hidden="true" />
           </button>
         </div>
       </form>
@@ -77,8 +76,9 @@
 defineOptions({ name: 'AiChatScreen' })
 
 import { ref, onMounted, nextTick } from 'vue'
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonFooter, IonIcon, IonSpinner } from '@ionic/vue'
-import { sendOutline } from 'ionicons/icons'
+import { IonPage, IonContent, IonFooter, IonIcon, IonSpinner } from '@ionic/vue'
+import { sendOutline, sparklesOutline } from 'ionicons/icons'
+import AppHeader from '@/components/navigation/AppHeader.vue'
 import api from '@/api/api'
 
 const messages = ref([])
@@ -98,9 +98,9 @@ async function fetchHistory() {
   try {
     const { data } = await api.get('/api/v1/ai_chat/history')
     const rawMessages = Array.isArray(data) ? data : []
-    messages.value = rawMessages.map(m => ({
+    messages.value = rawMessages.map((m) => ({
       ...m,
-      displayedContent: m.content
+      displayedContent: m.content,
     }))
 
     if (shouldAnimateLastResponse && messages.value.length > 0) {
@@ -152,7 +152,7 @@ async function sendMessage() {
   try {
     await api.post('/api/v1/ai_chat/generate_answer', {
       model: 'llama3.1-8b',
-      messages: messages.value.map(m => ({ role: m.role, content: m.content }))
+      messages: messages.value.map((m) => ({ role: m.role, content: m.content })),
     })
 
     shouldAnimateLastResponse = true
@@ -168,10 +168,7 @@ async function sendMessage() {
 function renderMarkdown(text) {
   if (!text) return ''
 
-  let html = text
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
+  let html = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
   html = html.replace(/\*(.*?)\*/g, '<em>$1</em>')
   html = html.replace(/^### (.*$)/gim, '<h3 class="md-header">$1</h3>')
@@ -192,7 +189,6 @@ function scrollToBottom() {
     }, 50)
   })
 }
-
 </script>
 
 <style scoped>
@@ -201,63 +197,27 @@ function scrollToBottom() {
   background: var(--sportik-bg);
 }
 
-.chat-header {
-  box-shadow: none;
-  background: var(--sportik-surface);
-  border-bottom: 1px solid var(--sportik-border);
-}
-
-.chat-toolbar {
-  --background: transparent;
-  --border-width: 0;
-  --min-height: 56px;
-  display: flex;
-  align-items: center;
-}
-
-.header-center {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-}
-
 .chat-title {
-  font-weight: 700;
-  font-size: 1.05rem;
-  color: var(--sportik-text);
-  padding: 0;
-  line-height: 1.2;
+  max-width: 58rem;
+  padding-bottom: 0.35rem;
+  font-size: clamp(1.7rem, 3.5vw, 2.85rem);
+  font-weight: 750;
+  letter-spacing: -0.04em;
 }
-
-.chat-status {
-  font-size: 0.72rem;
-  color: var(--sportik-brand);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  line-height: 1;
-  margin-top: 2px;
-}
-
-.chat-content {
-  --background: var(--sportik-bg);
-  height: 100%;
-}
-
 .chat-messages-container {
-  height: 100%;
-  overflow-y: auto;
-  padding: 16px 16px 24px;
+  min-height: 0;
+  max-width: 58rem;
+  margin-inline: auto;
+  padding: 1rem var(--club-gutter) 1.5rem;
   display: flex;
   flex-direction: column;
+  max-height: calc(100% - 5.2rem);
+  overflow-y: auto;
 }
-
 .chat-error-msg {
-  background: color-mix(in srgb, var(--sportik-error, #ef4444) 15%, transparent);
-  border: 1px solid color-mix(in srgb, var(--sportik-error, #ef4444) 40%, transparent);
-  color: var(--sportik-error, #ef4444);
+  background: color-mix(in srgb, var(--sportik-danger) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--sportik-danger) 40%, transparent);
+  color: var(--sportik-danger);
   padding: 10px 14px;
   border-radius: 12px;
   font-size: 0.88rem;
@@ -274,17 +234,11 @@ function scrollToBottom() {
   padding: 24px 16px;
 }
 
-.welcome-badge {
-  font-size: 3rem;
-  margin-bottom: 12px;
-  animation: floatBounce 3s ease-in-out infinite;
+.welcome-icon {
+  font-size: 2rem;
+  color: var(--sportik-brand);
+  margin-bottom: 0.65rem;
 }
-
-@keyframes floatBounce {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-6px); }
-}
-
 .welcome-title {
   font-size: 1.15rem;
   font-weight: 700;
@@ -297,7 +251,7 @@ function scrollToBottom() {
   color: var(--sportik-text-soft);
   line-height: 1.45;
   margin: 0;
-  max-width: 280px;
+  max-width: 38ch;
 }
 
 .message-list {
@@ -323,14 +277,14 @@ function scrollToBottom() {
 .message-bubble {
   max-width: 82%;
   padding: 12px 16px;
-  border-radius: 20px;
+  border-radius: var(--sportik-radius-md);
   box-shadow: var(--sportik-shadow-sm);
   word-break: break-word;
   transition: transform 0.2s ease;
 }
 
 .message-wrapper--user .message-bubble {
-  background: linear-gradient(135deg, var(--sportik-brand) 0%, var(--sportik-brand-2) 100%);
+  background: var(--sportik-action);
   color: #ffffff;
   border-bottom-right-radius: 4px;
 }
@@ -363,8 +317,13 @@ function scrollToBottom() {
 }
 
 .chat-footer {
-  background: transparent;
-  padding: 8px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+  background: var(--sportik-bg);
+  padding: 0.5rem var(--club-gutter) max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.chat-input-form {
+  max-width: 52rem;
+  margin-inline: auto;
 }
 
 .input-bar-glass {
@@ -372,18 +331,17 @@ function scrollToBottom() {
   align-items: center;
   gap: 8px;
   background: var(--sportik-surface-glass);
-  backdrop-filter: blur(16px);
   border: 1px solid var(--sportik-border);
-  border-radius: 24px;
+  border-radius: var(--sportik-radius-md);
   padding: 6px 6px 6px 16px;
   box-shadow: var(--sportik-shadow-md);
 }
 
 .chat-text-input {
   flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
-  outline: none;
   color: var(--sportik-text);
   font-size: 0.95rem;
   padding: 8px 0;
@@ -395,17 +353,19 @@ function scrollToBottom() {
 }
 
 .chat-send-btn {
-  background: linear-gradient(135deg, var(--sportik-brand) 0%, var(--sportik-brand-2) 100%);
+  background: var(--sportik-action);
   border: none;
   border-radius: 50%;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   color: #ffffff;
   cursor: pointer;
-  transition: transform 0.15s ease, opacity 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    opacity 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -423,7 +383,6 @@ function scrollToBottom() {
   font-size: 1.15rem;
   margin-left: 1px;
 }
-
 
 .message-bubble :deep(strong) {
   font-weight: 700;
@@ -461,7 +420,12 @@ function scrollToBottom() {
 }
 
 @keyframes cursorBlink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
 }
 </style>

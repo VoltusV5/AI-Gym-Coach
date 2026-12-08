@@ -1,21 +1,28 @@
 <template>
-  <platform-layout
-    title="Ваш прогресс"
-    subtitle="Фактически завершённые занятия, рабочий объём и соблюдение расписания."
-  >
-    <form class="platform-panel progress-filters" @submit.prevent="refresh">
-      <div class="platform-fields">
-        <label
-          >Период<select v-model="period">
-            <option value="week">Неделя</option>
-            <option value="month">Месяц</option>
-            <option value="all">Всё время</option>
-          </select></label
-        ><label>Дата периода<input v-model="anchor" type="date" /></label
-        ><label>Часовой пояс<input v-model="zone" required /></label>
+  <platform-layout title="Ваш прогресс">
+    <template #actions>
+      <div class="progress-presets" role="group" aria-label="Период прогресса">
+        <button
+          v-for="option in periods"
+          :key="option.value"
+          type="button"
+          :aria-pressed="period === option.value"
+          @click="selectPeriod(option.value)"
+        >
+          {{ option.label }}
+        </button>
       </div>
-      <button class="primary" :disabled="load.loading.value">Показать прогресс</button>
-    </form>
+    </template>
+    <details class="progress-range">
+      <summary>Дата и часовой пояс</summary>
+      <form class="platform-panel progress-filters" @submit.prevent="refresh">
+        <div class="platform-fields">
+          <label>Дата периода<input v-model="anchor" type="date" /></label
+          ><label>Часовой пояс<input v-model="zone" required /></label>
+        </div>
+        <button class="primary" :disabled="load.loading.value">Показать прогресс</button>
+      </form>
+    </details>
     <async-state :loading="load.loading.value" :error="load.error.value" @retry="refresh"
       ><template v-if="progress"
         ><section class="progress-overview" aria-label="Итоги выбранного периода">
@@ -67,52 +74,58 @@
         <p v-if="!progress.workout_count" class="platform-muted">
           За этот период занятий пока нет. После первой тренировки здесь появятся результаты.
         </p>
-        <section v-if="progress.highlights.length" class="platform-panel">
+      </template>
+    </async-state>
+    <div class="progress-details">
+      <section class="platform-panel">
+        <h2>История тренировок</h2>
+        <async-state
+          :loading="history.loading.value"
+          :error="history.error.value"
+          :empty="!history.items.value.length"
+          @retry="history.load()"
+          ><template #empty>История пока пуста.</template>
+          <article v-for="item in history.items.value" :key="item.id" class="progress-history-row">
+            <h3>
+              <router-link :to="`/workouts/${item.id}`">{{
+                formatDate(item.finished_at)
+              }}</router-link>
+            </h3>
+            <p>{{ item.slots.length }} упражнений</p>
+          </article></async-state
+        ><button
+          v-if="history.nextCursor.value"
+          :disabled="history.loading.value"
+          @click="history.load(true)"
+        >
+          Ещё занятия
+        </button>
+      </section>
+      <aside class="progress-support">
+        <section v-if="progress?.highlights?.length" class="platform-panel progress-records-panel">
           <h2>Личные результаты</h2>
-          <progress-highlights :items="progress.highlights" /></section></template
-    ></async-state>
-    <form class="platform-panel" @submit.prevent="saveWeight">
-      <h2>Вес тела</h2>
-      <div class="platform-fields">
-        <label>Дата<input v-model="weight.day" type="date" required /></label
-        ><label
-          >Вес, кг<input
-            v-model.number="weight.weight_kg"
-            type="number"
-            min="1"
-            max="500"
-            step="any"
-            required
-        /></label>
-      </div>
-      <button :disabled="action.busy.value">Записать вес</button>
-      <p v-if="action.error.value" role="alert">{{ action.error.value }}</p>
-      <p v-if="action.success.value" role="status">{{ action.success.value }}</p>
-    </form>
-    <section class="platform-panel">
-      <h2>История тренировок</h2>
-      <async-state
-        :loading="history.loading.value"
-        :error="history.error.value"
-        :empty="!history.items.value.length"
-        @retry="history.load()"
-        ><template #empty>История пока пуста.</template>
-        <article v-for="item in history.items.value" :key="item.id">
-          <h3>
-            <router-link :to="`/workouts/${item.id}`">{{
-              formatDate(item.finished_at)
-            }}</router-link>
-          </h3>
-          <p>{{ item.slots.length }} упражнений</p>
-        </article></async-state
-      ><button
-        v-if="history.nextCursor.value"
-        :disabled="history.loading.value"
-        @click="history.load(true)"
-      >
-        Ещё занятия
-      </button>
-    </section>
+          <progress-highlights :items="progress.highlights" />
+        </section>
+        <form class="platform-panel" @submit.prevent="saveWeight">
+          <h2>Вес тела</h2>
+          <div class="platform-fields">
+            <label>Дата<input v-model="weight.day" type="date" required /></label
+            ><label
+              >Вес, кг<input
+                v-model.number="weight.weight_kg"
+                type="number"
+                min="1"
+                max="500"
+                step="any"
+                required
+            /></label>
+          </div>
+          <button :disabled="action.busy.value">Записать вес</button>
+          <p v-if="action.error.value" role="alert">{{ action.error.value }}</p>
+          <p v-if="action.success.value" role="status">{{ action.success.value }}</p>
+        </form>
+      </aside>
+    </div>
     <section class="platform-panel">
       <h2>Итоги периодов</h2>
       <async-state
@@ -162,6 +175,16 @@ const history = usePage('/api/v2/workouts'),
     period: period.value === 'all' ? 'month' : period.value,
     time_zone: zone.value,
   }))
+const periods = [
+  { value: 'week', label: 'Неделя' },
+  { value: 'month', label: 'Месяц' },
+  { value: 'all', label: 'Всё время' },
+]
+function selectPeriod(value) {
+  if (value === period.value) return
+  period.value = value
+  void refresh()
+}
 function formatDate(value) {
   try {
     return new Date(value).toLocaleString('ru-RU', { timeZone: zone.value })
@@ -186,3 +209,72 @@ async function saveWeight() {
 }
 useViewLoad(refresh)
 </script>
+
+<style scoped>
+.progress-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.2rem;
+  background: var(--sportik-surface);
+  border: 1px solid var(--sportik-border);
+  border-radius: 0.75rem;
+}
+.progress-presets button {
+  border-color: transparent;
+  padding-inline: 0.75rem;
+}
+.progress-presets button[aria-pressed='true'] {
+  background: var(--sportik-surface-soft);
+  color: var(--sportik-brand);
+}
+.progress-range {
+  margin: -0.35rem 0 1rem;
+}
+.progress-range summary {
+  display: list-item;
+  width: fit-content;
+  min-height: 40px;
+  align-content: center;
+  cursor: pointer;
+  color: var(--sportik-text-soft);
+}
+.progress-range .platform-panel {
+  margin-bottom: 0;
+}
+.progress-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(0.85rem, 2vw, 1.6rem);
+}
+.progress-records-panel {
+  background: var(--sportik-surface-soft);
+}
+.progress-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 3.3rem;
+  gap: 0.85rem;
+  padding-block: 0.35rem;
+  border-top: 1px solid var(--sportik-border);
+}
+.progress-history-row :is(h3, p) {
+  margin: 0;
+  font-size: 0.94rem;
+}
+.progress-history-row h3 {
+  font-weight: 600;
+}
+.progress-history-row p {
+  color: var(--sportik-text-muted);
+  text-align: end;
+}
+@media (max-width: 670px) {
+  .progress-details {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}
+</style>

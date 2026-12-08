@@ -20,7 +20,7 @@ onIonViewWillEnter(reset)
 </script>
 
 <template>
-  <FeaturePage eyebrow="Мой прогресс" :title="summaries ? 'Сводки' : 'История тренировок'" back="/progress">
+  <FeaturePage :title="summaries ? 'Сводки' : 'История тренировок'" back="/progress">
     <div class="feature-stack">
       <div v-if="summaries" class="feature-card">
         <label>Период сводки<select v-model="period"><option value="week">Неделя</option><option value="month">Месяц</option></select></label>

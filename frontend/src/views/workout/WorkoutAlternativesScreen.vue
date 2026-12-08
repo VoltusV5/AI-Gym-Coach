@@ -1,13 +1,7 @@
 <template>
-  <workout-chrome :active-tab-key="chromeTabKey">
-    <ion-header class="ion-no-border alt-header">
-      <ion-toolbar class="alt-toolbar">
-        <ion-buttons slot="start">
-          <ion-back-button :default-href="backHref" text="" color="dark"></ion-back-button>
-        </ion-buttons>
-        <ion-title class="alt-title">Поменять упражнение</ion-title>
-      </ion-toolbar>
-    </ion-header>
+  <workout-chrome>
+    <ion-back-button :default-href="backHref" text="Назад" class="alt-back" />
+    <h1 class="alt-title">Поменять упражнение</h1>
 
     <div v-if="!slot" class="empty-msg">
       <p>Слот не найден.</p>
@@ -52,7 +46,7 @@ defineOptions({ name: 'WorkoutAlternativesScreen' })
 
 import { computed, onMounted, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton } from '@ionic/vue'
+import { IonBackButton, IonButton } from '@ionic/vue'
 import WorkoutChrome from '@/components/workout/WorkoutChrome.vue'
 import { useWorkoutSessionStore } from '@/stores/workoutSession'
 import { staticUrl } from '@/api/api'
@@ -86,7 +80,6 @@ const currentName = computed(() => {
   return ex?.name ?? ''
 })
 
-const chromeTabKey = computed(() => (route.query.context === 'home' ? 'main' : 'workout'))
 const backHref = computed(() =>
   route.query.context === 'home' ? '/workout/session?context=home' : '/workout/session'
 )
@@ -113,26 +106,12 @@ function pick(alternativeId) {
 </script>
 
 <style scoped>
-.alt-header {
-  box-shadow: none;
-}
-
-.alt-toolbar {
-  --background: transparent;
-  --border-width: 0;
-}
-
+.alt-back { display: block; width: fit-content; }
 .alt-title {
-  font-weight: 700;
-  font-size: 1rem;
   color: var(--sportik-text);
-}
-
-.empty-msg {
-  text-align: center;
-  padding: 2rem 0;
-  color: var(--sportik-text-muted);
-  font-family: 'Roboto', sans-serif;
+  margin: .55rem 0 1rem;
+  font-size: clamp(1.45rem, 3.2vw, 2rem);
+  font-weight: 720;
 }
 
 .alt-sub {
@@ -229,6 +208,5 @@ function pick(alternativeId) {
 
 .back-btn {
   margin-top: 0.25rem;
-  font-family: 'Roboto', sans-serif;
 }
 </style>

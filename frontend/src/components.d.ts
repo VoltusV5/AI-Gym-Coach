@@ -11,6 +11,7 @@ export {}
 /* prettier-ignore */
 declare module 'vue' {
   export interface GlobalComponents {
+    AppHeader: typeof import('./components/navigation/AppHeader.vue')['default']
     AppTabBar: typeof import('./components/navigation/AppTabBar.vue')['default']
     AsyncState: typeof import('./components/platform/AsyncState.vue')['default']
     BaseButton: typeof import('./components/ui/BaseButton.vue')['default']

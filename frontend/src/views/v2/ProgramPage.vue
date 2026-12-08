@@ -34,7 +34,7 @@ function grant() {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Маркетплейс" :title="program?.title ?? 'Программа'" :back="{ name: 'Marketplace', query: route.query }">
+  <FeaturePage :title="program?.title ?? 'Программа'" :back="{ name: 'Marketplace', query: route.query }">
     <RequestState :loading="loading" :error="error" :status="status" :retry="load" />
     <div v-if="program" class="feature-stack">
       <section class="feature-card">

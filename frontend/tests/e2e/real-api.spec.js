@@ -26,11 +26,11 @@ test.beforeEach(async ({ page }) => {
 })
 test('dashboard and compatible programs use actual server data', async ({ page }) => {
   await page.goto('/home')
-  await expect(page.getByRole('heading', { name: 'Сегодня — шаг вперёд' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Ваше следующее занятие' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Ваш прогресс', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Программы для вас', exact: true })).toBeVisible()
   await settled(page)
   await page.screenshot({ path: test.info().outputPath('dashboard.png'), fullPage: true })
-  await page.goto('/recommendations')
+  await page.getByRole('link', { name: 'Вся подборка', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Программы под ваши условия' })).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
@@ -67,7 +67,7 @@ test('personal plan, workout and progress persist through the Go API', async ({ 
   await settled(page)
   await page.getByRole('link', { name: 'Мои планы', exact: true }).click()
   await expect(
-    page.getByRole('heading', { name: 'Мои тренировочные планы', exact: true }),
+    page.getByRole('heading', { name: 'Мои планы', exact: true }),
   ).toBeVisible()
   await settled(page)
   await page.getByRole('link', { name: title, exact: true }).click()
@@ -116,6 +116,7 @@ test('registration, logout and login use the actual authentication service', asy
     password = 'SyntheticFixturePass2026'
   await page.goto('/login')
   await settled(page)
+  await page.getByLabel('Меню профиля', { exact: true }).click()
   await page.getByRole('button', { name: 'Выйти', exact: true }).click()
   await settled(page)
   await page.getByRole('button', { name: 'Создать аккаунт', exact: true }).click()
@@ -125,6 +126,7 @@ test('registration, logout and login use the actual authentication service', asy
   await expect(page).toHaveURL(/\/home$/)
   await settled(page)
   await settled(page)
+  await page.getByLabel('Меню профиля', { exact: true }).click()
   await page.getByRole('button', { name: 'Выйти', exact: true }).click()
   await settled(page)
   await page.getByLabel('Электронная почта').fill(email)
@@ -254,6 +256,7 @@ test('reviews unlock after three real workouts and can be removed by their autho
   test.setTimeout(90000)
   await page.goto('/login')
   await settled(page)
+  await page.getByLabel('Меню профиля', { exact: true }).click()
   await page.getByRole('button', { name: 'Выйти', exact: true }).click()
   await settled(page)
   await page.getByRole('button', { name: 'Создать аккаунт', exact: true }).click()

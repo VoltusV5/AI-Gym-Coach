@@ -49,7 +49,7 @@ function submit() {
 </script>
 
 <template>
-  <FeaturePage eyebrow="Кабинет тренера" title="Проверка квалификации" subtitle="Заявку и документы видят администраторы. Публичный профиль показывает только отметку подтверждения." back="/trainer/profile">
+  <FeaturePage title="Проверка квалификации" subtitle="Заявку и документы видят администраторы. Публичный профиль показывает только отметку подтверждения." back="/trainer/profile">
     <div class="feature-stack">
       <RequestState v-if="!auth.token" error="Сессия истекла. Войдите, чтобы продолжить." :status="401" />
       <RequestState v-else :loading="loading" :error="error" :status="status" :retry="load" />

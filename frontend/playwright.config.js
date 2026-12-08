@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
   testDir: './tests/e2e',
-  testMatch: process.env.SPORTIK_REAL_API ? '**/real-api.spec.js' : process.env.SPORTIK_REAL_E2E ? '**/real.spec.js' : ['**/platform.spec.js', '**/training.spec.js'],
+  testMatch: process.env.SPORTIK_REAL_API ? '**/real-api.spec.js' : process.env.SPORTIK_REAL_E2E ? '**/real.spec.js' : ['**/platform.spec.js', '**/training.spec.js', '**/club-design.spec.js'],
   outputDir: './test-results-v2',
   timeout: 30000,
   expect: { timeout: 8000 },
